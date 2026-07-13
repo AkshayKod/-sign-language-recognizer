@@ -1,12 +1,38 @@
-# SLR Alphabet Recognizer
+# Sign Language Alphabet Recognizer
 
-This project is a sign language alphabet recognizer using Python, openCV and tensorflow for training InceptionV3 model, a convolutional neural network model for classification.
+This project is a sign language alphabet recognizer using Python, OpenCV and TensorFlow for training a MobileNetV2 model, a lightweight convolutional neural network optimized for mobile and real-time classification.
 
-The framework used for the CNN implementation can be found here:
+The framework used for the CNN implementation leverages transfer learning using TensorFlow's Keras API:
 
-[Simple transfer learning with an Inception V3 architecture model](https://github.com/xuetsing/image-classification-tensorflow) by xuetsing
+## Quick Start for Demo
 
-The project contains the dataset (1Go). If you are only interested in code, you better copy/paste the few files than cloning the entire project.
+**⚠️ IMPORTANT: The model must be trained before running the demo!**
+
+1. **Check your setup:**
+   ```bash
+   python check_setup.py
+   ```
+
+2. **If the model isn't trained yet**, train it first:
+   ```bash
+   python train.py --image_dir dataset --epochs 8
+   ```
+
+3. **Run the web demo:**
+   ```powershell
+   .\RUN_WEB_DEMO.bat
+   ```
+
+**Demo Tips:**
+- Position your hand inside the blue rectangle on screen
+- Hold the sign steady for a moment to register it
+- The recognized letter appears below the rectangle
+- Letters are added to the sequence window
+- Press **ESC** to exit
+
+For detailed setup instructions, see [SETUP.md](SETUP.md)
+
+## Demo Video
 
 You can [find the demo here](https://youtu.be/kBw-xGEIYhY)
 
@@ -14,49 +40,100 @@ You can [find the demo here](https://youtu.be/kBw-xGEIYhY)
 
 ## Requirements
 
-This project uses python 3.5 and the PIP following packages:
-* opencv
-* tensorflow
+This project uses Python 3.7+ and the following packages:
+* opencv-python
+* tensorflow (2.10.0)
 * matplotlib
 * numpy
+* six
 
-See requirements.txt and Dockerfile for versions and required APT packages
+See `requirements.txt` for specific versions.
 
-### Using Docker
+### Installation
+
+**Using PIP (Recommended):**
+```bash
+# Create and activate virtual environment (recommended)
+python -m venv venv
+# Windows:
+venv\Scripts\activate
+# Linux/Mac:
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
 ```
+
+**Using Docker:**
+```bash
 docker build -t hands-classifier .
 docker run -it hands-classifier bash
 ```
-### Install using PIP
-```
-pip3 install -r requirements.txt
-```
+
 ## Training
 
-To train the model, use the following command (see framework github link for more command options):
-```
-python3 train.py \
-  --bottleneck_dir=logs/bottlenecks \
-  --how_many_training_steps=2000 \
-  --model_dir=inception \
-  --summaries_dir=logs/training_summaries/basic \
-  --output_graph=logs/trained_graph.pb \
-  --output_labels=logs/trained_labels.txt \
-  --image_dir=./dataset
-```
-If you're using the provided dataset, it may take up to three hours.
-  
-## Classifying
-  
-To test classification, use the following command:
-```
-python3 classify.py path/to/image.jpg
+To train the model, use the following command:
+
+```bash
+python train.py --image_dir dataset --epochs 8
 ```
 
-## Using webcam (demo)
+**Note:** The model files will be saved to `logs/sign_language_model.keras` and `logs/output_labels.txt`, which are the files expected by the classification scripts.
 
-To use webcam, use the following command:
+## Classification
+
+### Test on a Single Image
+
+To test classification on an image file:
+
+```bash
+python classify.py path/to/image.jpg
 ```
-python3 classify_webcam.py
+
+This will output predictions with confidence scores.
+
+### Live Web UI Demo
+
+To launch the beautiful Web UI for real-time recognition:
+
+```powershell
+.\RUN_WEB_DEMO.bat
 ```
-Your hand must be inside the rectangle. Keep position to write word, see demo for deletions.
+
+**Usage:**
+- Allow camera permissions in the browser
+- Your hand must be inside the glowing target box
+- Hold the sign position steady to register it
+- The recognized character will appear in the Live Prediction panel
+- Characters will be automatically added to the sequence window
+
+## Project Structure
+
+```text
+.
+├── dataset/              # Training images organized by character (0-9, A-Z)
+├── logs/                 # Training outputs and model files
+├── app.py                # Flask Backend for Web UI
+├── templates/            # HTML structure for Web UI
+├── static/               # CSS and JS logic for Web UI
+├── train.py              # Training script (MobileNetV2 Transfer Learning)
+├── classify.py           # Single image classification script
+├── classify_webcam.py    # Legacy real-time webcam script
+├── check_setup.py        # Setup verification script
+├── SETUP.md              # Detailed setup instructions
+├── requirements.txt      # Python dependencies
+└── README.md             # This file
+```
+
+## Troubleshooting
+
+- **Model files not found**: Run the training script first (see Training section)
+- **Webcam not working**: Make sure your camera is connected and not used by another app
+- **Import errors**: Ensure all dependencies are installed: `pip install -r requirements.txt`
+- **Training is slow**: Reduce `--how_many_training_steps` for faster training (lower accuracy)
+
+For more troubleshooting help, see [SETUP.md](SETUP.md)
+
+## License
+
+See LICENSE file for details.
