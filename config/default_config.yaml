@@ -1,0 +1,96 @@
+# Sign Language Alphabet Recognizer - Central Configuration
+
+system:
+  seed: 42
+  mixed_precision: true
+  num_threads: 4
+
+data:
+  dataset_dir: "dataset"
+  cleaned_dataset_dir: "dataset_cleaned"
+  output_dir: "output"
+  logs_dir: "logs"
+  img_size: 256
+  batch_size: 32
+  num_classes: 36
+  val_split: 0.15
+  test_split: 0.15
+  cv_folds: 5
+  class_names: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+                "A", "B", "C", "D", "E", "F", "G", "H", "I", "J",
+                "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T",
+                "U", "V", "W", "X", "Y", "Z"]
+
+cleaning:
+  phash_similarity_threshold: 0.95
+  laplacian_var_threshold: 80.0
+  feature_outlier_std_thresh: 3.0
+  check_corrupted: true
+  check_blurriness: true
+  check_duplicates: true
+  check_outliers: true
+
+preprocessing:
+  use_mediapipe_hand_crop: true
+  mediapipe_min_detection_confidence: 0.50
+  roi_padding: 0.20
+  apply_clahe: true
+  clahe_clip_limit: 2.0
+  clahe_tile_grid_size: [8, 8]
+  apply_hist_eq: false
+  apply_bilateral_filter: true
+  bilateral_d: 5
+  bilateral_sigma_color: 50
+  bilateral_sigma_space: 50
+  remove_background: true
+  background_method: "skin_mask" # "skin_mask" or "otsu_threshold" or "none"
+  normalize_range: "zero_to_one" # "zero_to_one", "minus_one_to_one", or "imagenet"
+
+augmentation:
+  rotation_range: 20
+  zoom_range: 0.15
+  translation_range: 0.12
+  perspective_factor: 0.10
+  gaussian_noise_std: 0.03
+  motion_blur_kernel: 5
+  hue_shift_range: 15
+  sat_shift_range: 30
+  gamma_range: [0.8, 1.2]
+  random_erase_prob: 0.25
+  mixup_alpha: 0.2
+  cutmix_alpha: 1.0
+
+models:
+  candidate_backbones:
+    - "MobileNetV2"
+    - "EfficientNetB0"
+    - "EfficientNetB2"
+    - "EfficientNetV2B0"
+    - "ConvNeXtTiny"
+  default_backbone: "EfficientNetV2B0"
+  dense_units_1: 512
+  dense_units_2: 256
+  dropout_1: 0.4
+  dropout_2: 0.3
+  l2_reg: 0.0001
+
+training:
+  optimizer: "adamw"
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  label_smoothing: 0.1
+  epochs_phase1: 12
+  epochs_phase2: 8
+  fine_tune_unfreeze_layers: 70
+  fine_tune_learning_rate: 0.00005
+  early_stopping_patience: 5
+  reduce_lr_patience: 2
+  reduce_lr_factor: 0.5
+
+inference:
+  model_path: "logs/sign_language_model.keras"
+  labels_path: "logs/output_labels.txt"
+  confidence_threshold: 0.70
+  temporal_window_size: 5
+  smoothing_method: "majority_vote" # "majority_vote" or "exponential_moving_average"
+  ema_alpha: 0.4

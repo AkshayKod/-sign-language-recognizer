@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Vision | Sign Language Recognizer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="background-effects">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+
+    <main class="dashboard">
+        <header>
+            <div class="brand">
+                <div class="logo">NV</div>
+                <h1>Neural Vision <span>// Sign Language Recognizer</span></h1>
+            </div>
+            <div class="status-indicator">
+                <div class="pulse-dot"></div>
+                <span id="status-text">SYSTEM ACTIVE</span>
+            </div>
+        </header>
+
+        <div class="content-grid">
+            
+            <section class="camera-section glass-panel">
+                <div class="video-container">
+                    <video id="webcam" autoplay playsinline></video>
+                    <canvas id="overlay-canvas"></canvas>
+                    <div class="roi-box">
+                        <div class="roi-corner top-left"></div>
+                        <div class="roi-corner top-right"></div>
+                        <div class="roi-corner bottom-left"></div>
+                        <div class="roi-corner bottom-right"></div>
+                        <div class="roi-label">MEDIAPIPE TRACKING ROI</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="side-panel">
+                
+                <div class="prediction-card glass-panel">
+                    <h2>Live Prediction</h2>
+                    <div class="prediction-display">
+                        <div id="predicted-char" class="char">-</div>
+                        <div class="confidence-container">
+                            <div class="confidence-header">
+                                <span>Confidence</span>
+                                <span id="confidence-val">0%</span>
+                            </div>
+                            <div class="confidence-track">
+                                <div id="confidence-bar" class="confidence-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metrics-row" style="display: flex; justify-content: space-between; margin-top: 15px; font-size: 14px; color: #94a3b8;">
+                        <div>FPS: <span id="fps-val" style="color: #38bdf8; font-weight: bold;">0</span></div>
+                        <div>Latency: <span id="latency-val" style="color: #38bdf8; font-weight: bold;">0 ms</span></div>
+                    </div>
+                </div>
+
+                <div class="instructions-card glass-panel">
+                    <h2>System Features</h2>
+                    <ul>
+                        <li><span class="bullet"></span> MediaPipe Automatic Hand Tracking & ROI Crop</li>
+                        <li><span class="bullet"></span> CLAHE & Bilateral Noise Reduction</li>
+                        <li><span class="bullet"></span> Temporal Smoothing (Majority Voting)</li>
+                        <li><span class="bullet"></span> 36 Sign Language Classes (0–9 & A–Z)</li>
+                    </ul>
+                </div>
+                
+            </section>
+        </div>
+
+        <section class="sequence-section glass-panel">
+            <h2>Recognized Text Sequence</h2>
+            <div class="sequence-display">
+                <span id="sequence-text"></span><span class="cursor">|</span>
+            </div>
+            <div class="sequence-controls">
+                <button id="btn-clear" class="btn">Clear Text</button>
+            </div>
+        </section>
+
+    </main>
+
+    <canvas id="capture-canvas" style="display: none;"></canvas>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
